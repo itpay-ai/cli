@@ -13,3 +13,11 @@
 | npm global prefix | 426 后用 /agent 的 global-prefix 分支按原 npm 安装方式升级原绝对前缀。裸全局 bin 的默认环境可能不同，先核原 dev 环境选择 |
 
 保留原 profile，版本检查后先读原账号，再按原 profile 查已有任务。不同布局的真实升级属于待验收场景。命令及参数见[命令索引](../cli-reference/index.md)，发行规程见[发布说明](../RELEASE.md)。
+
+## 包内指引验证状态
+
+| 指引 | 验证状态 |
+|---|---|
+| [Services Skill](../../skills/itpay/SKILL.md) | 链接已核，宿主流程待验 |
+| [API Skill](../../skills/itpay-api/SKILL.md) | 链接已核，宿主流程待验 |
+| [包内安装主题](../agent/buyer/install-and-setup.json) | 链接已核，宿主流程待验 |
