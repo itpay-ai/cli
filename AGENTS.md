@@ -1,5 +1,13 @@
 # CLI 维护 Agent 入口
 
+读者 · 官方 CLI、包内文档与两份 Skill维护者。
+使用时机 · 进仓选择归属和检查。
+最近核对 · 链接已核，宿主流程待验。
+
+[买家安装与升级](docs/buyers/install.md) · [命令索引](docs/cli-reference/index.md)
+
+完整 PR 检查为 [CLI full PR CI](.github/workflows/ci.yml)。先读 [DEVELOPMENT](docs/DEVELOPMENT.md) 和 [TESTING](docs/TESTING.md)，同一提交通过完整 CI 与 Codex 审查后才可合并；dev 操作另核 [DEPLOYMENT](docs/DEPLOYMENT.md) 的环境与批准。
+
 三产品均在维护：Services/Payment/身份在 compose-v4，API Hub/唯一钱包在 itpay-api-hub，CLI/随包Skill在 cli。每组件只有一个可编辑源码家；跨仓只消费固定合同/SDK/制品，不复制运行源码或手改 vendor。
 
 保留已有修改、真实身份、权限、原单和未知结果保护。删除能力前列替代实现、全部调用方和验证；合同与版本兼容先行。main 经 PR，不绕保护。证据区分源码核对、组件检查、隔离集成、真实宿主与发布。

@@ -1,5 +1,11 @@
 # CLI 当前待办
 
+读者 · 官方 CLI、包内文档与两份 Skill维护者。
+使用时机 · 核未结事项与退出条件。
+最近核对 · 链接已核，宿主流程待验。
+
+[买家安装与升级](buyers/install.md) · [命令索引](cli-reference/index.md)
+
 B1 P1跨仓跟踪：第三方登录二维码循环与品牌卡适用边界由 [V4 U02](https://github.com/itpay-ai/compose-v4/blob/main/docs/BACKLOG.md) 负责调查/修复；Agent入口用官方卡/链接，官方页面内用当前渠道授权/支付码。此仓仅交叉引用，不复制身份/Payment owner；B1仍未验收。
 
 ## 基础可用核查（2026-10-29）
