@@ -1,5 +1,11 @@
 # CLI 开发
 
+读者 · 官方 CLI、包内文档与两份 Skill维护者。
+使用时机 · 准备改动、隔离工作树与审查。
+最近核对 · 链接已核，宿主流程待验。
+
+[买家安装与升级](buyers/install.md) · [命令索引](cli-reference/index.md)
+
 先读[架构](ARCHITECTURE.md)、[合同](CONTRACTS.md)和对应reference。Services/API两个用户入口独立；保持R3宿主上下文、身份锁、原任务幂等与unknown保护。复用已有模块/测试，不扩建编排器或测试框架。
 
 依赖按package-lock冻结：`npm ci --ignore-scripts`；必要构建 `npm run build`。常规改动跑相称定点测试；打包相关用 `npm run test:package`（已有打包/隔离安装/合成API smoke），完整发布检查是 `npm run check`。不因文档变更重跑无关大矩阵，也不把未跑检查写绿。

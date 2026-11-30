@@ -1,5 +1,11 @@
 # CLI 架构
 
+读者 · 官方 CLI、包内文档与两份 Skill维护者。
+使用时机 · 核模块与跨仓边界。
+最近核对 · 链接已核，宿主流程待验。
+
+[买家安装与升级](buyers/install.md) · [命令索引](cli-reference/index.md)
+
 ## 新任务入口选择
 
 宿主允许且可执行官方固定CLI → 优先CLI → 按任务只读 Services 或 API Skill。无获准CLI能力 → 对应ItPay托管用户MCP或Hub MCP。平台强制流程/明确连接测试按实际能力执行；已受理/unknown任务保留原入口、身份、请求与权限，不因优先级重发。

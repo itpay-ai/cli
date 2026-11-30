@@ -1,5 +1,11 @@
 # ItPay CLI Command Reference
 
+读者 · 已安装 CLI 的买家。
+使用时机 · 查具体命令或恢复原单。
+最近核对 · 链接已核，宿主流程待验。
+
+首次安装与 426 原位升级见[买家安装](https://github.com/itpay-ai/cli/blob/main/docs/buyers/install.md)。正式包与命令帮助决定可用参数。
+
 本目录按需解释当前注册命令；实际参数以对应 --help、输入schema和运行时状态为准。文档不能使未实现或未装配能力可用。Services与API各自独立读取，不要求通读。
 
 > **统一产品边界：** `itpay` 是唯一公开的 CLI 入口，`$itpay` 是对应的用户侧 Skill 调用方式。当前入口同时覆盖购买新服务、查询订单、查看经用户授权的已购内容和退款。当前公开安装包仅提供 Buyer 能力。同一CLI另有独立API命令组；两类任务的授权和业务指南不能互相替代。

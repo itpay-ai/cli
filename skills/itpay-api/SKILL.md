@@ -3,6 +3,8 @@ name: itpay-api
 description: Browse the shared API market, call a shown product with consent, and read the original request and wallet.
 ---
 
+For API tasks, verify the expected account with a read-only account check before using the catalog. Preserve the original profile and request for status and recovery. Hosted MCP sign-in uses the original application or connector.
+
 # ItPay API
 
 This package is official CLI 0.2.92. Development npm next uses the official dev installation entry and its persistent dev launcher. The package default remains app.itpay.ai; tags never move an existing profile. Install/upgrade in the original permitted prefix and keep the original account, device key and requests. Production latest is approved separately.

@@ -3,6 +3,8 @@ name: itpay
 description: Find or buy ItPay services, plan or book railway travel, read purchased content and orders, or request aftercare.
 ---
 
+Services tasks use the Services account and original identity. For an existing order or unknown result, keep the original profile and use its provided recovery step.
+
 # ItPay
 
 This package is official CLI 0.2.92. Development npm next uses the official dev installation entry and its persistent dev launcher. The package default remains app.itpay.ai; tags never move an existing profile. Install/upgrade in the original permitted prefix and keep the original account, device key and requests. Production latest is approved separately.
