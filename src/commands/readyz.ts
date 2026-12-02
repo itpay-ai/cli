@@ -3,6 +3,7 @@
 import type { BackendClient } from "../client/backend.js";
 import type { OutputSink } from "../render/sink.js";
 import { writeCommandEnvelope } from "./guidance.js";
+import { DEFAULT_BASE_URL } from "../state/config.js";
 
 export interface RunOptions {
   output?: OutputSink;
@@ -14,7 +15,7 @@ export interface RunOptions {
 
 export async function runReadyz(backend: BackendClient, options: RunOptions = {}): Promise<void> {
   const response = await backend.readyz();
-  const backendURL = options.backendURL ?? "https://app.itpay.ai";
+  const backendURL = options.backendURL ?? DEFAULT_BASE_URL;
   const environment = options.environment ?? "production";
   writeCommandEnvelope({
     status: response.status,

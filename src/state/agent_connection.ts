@@ -5,7 +5,7 @@ import {createDeviceKey} from './device_key.js';
 import {withFileLock} from './file_lock.js';
 import {canonicalAgentType} from './agent_type.js';
 import {CLI_VERSION} from './release_identity.js';
-import {agentRoot,taskJournalPath} from './config.js';
+import {agentRoot,stateDir,taskJournalPath} from './config.js';
 import {readAuthState} from './auth_storage.js';
 import {DeviceAuthority} from './device_authority.js';
 
@@ -33,11 +33,11 @@ export function prepareAgentConnection(root:string,backend:string,type:string,op
  return withFileLock(path+'.lock',()=>{
   const current=readPrivate<AgentConnectionState>(path);
   if(current){createDeviceKey(join(current.services_directory??join(root,'services'),'device','device-private.pem'),true);if(current.backend!==backend||current.agent_type!==canonicalAgentType(type))throw new Error('original Agent connection endpoint/type changed');return current;}
-  const services=options.services_directory??join(root,'services');
+  const services=stateDir({...process.env,ITPAY_AGENT_TYPE:type,ITPAY_STATE_DIR:options.services_directory??join(root,'services')},backend);
   if(!options.prepared&&(readAuthState(backend,{...process.env,ITPAY_STATE_DIR:services,ITPAY_BACKEND_URL:backend},'agent-login')||existsSync(taskJournalPath({...process.env,ITPAY_STATE_DIR:services,ITPAY_BACKEND_URL:backend}))||existsSync(taskJournalPath({...process.env,ITPAY_STATE_DIR:services,ITPAY_BACKEND_URL:backend})+'.d')))return;
   if(!options.prepared&&(existsSync(join(services,'device','device-private.pem'))||existsSync(join(services,'device','sessions'))||existsSync(join(root,'api','api-profile.json'))||existsSync(join(root,'services','device','identity.json'))||existsSync(join(root,'services','device','sessions'))))return;
   createDeviceKey(join(services,'device','device-private.pem'),existsSync(join(services,'device','identity.json')));
-  const value={backend,agent_type:canonicalAgentType(type)!,start_key:randomUUID(),...(options.surface?{surface:options.surface}:{}),...(options.services_directory?{services_directory:options.services_directory}:{})};saveAgentConnection(path,value);return value;
+  const value={backend,agent_type:canonicalAgentType(type)!,start_key:randomUUID(),...(options.surface?{surface:options.surface}:{}),...(options.services_directory||services!==join(root,'services')?{services_directory:services}:{})};saveAgentConnection(path,value);return value;
  });
 }
 export function readConnectionBroker(path:string):{root:string;state:AgentConnectionState}|undefined {

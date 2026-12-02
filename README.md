@@ -2,7 +2,7 @@
 
 本仓维护同一安装的 Services 与 API 命令和两份随包 Skill；服务端身份、账务与授权仍由各自 owner 管理。
 
-Read the actual package version with itpay --version; this README does not select a release. Use the official [dev installation and upgrade entry](https://dev.itpay.ai/agent), which persists existing dev settings in a launcher. The package default remains app.itpay.ai; next/latest never move profiles or original requests. Actual public availability is established by publication and installation readback.
+Read the actual package version with itpay --version; this README does not select a release. Use the official [dev installation and upgrade entry](https://dev.itpay.ai/agent), which persists existing dev settings in a launcher. New Services profiles default to `https://itpay.ai`. Existing `app.itpay.ai` profiles, launchers, and requests keep their original origin. Actual public availability is established by publication and installation readback.
 
 仅在用户明确要求为本人钱包增加 credit 并指定金额时，才准备对应官方付款。ChatGPT 只提供中性的账号状态和原请求下一步。
 

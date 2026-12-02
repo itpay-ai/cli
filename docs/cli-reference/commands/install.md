@@ -31,7 +31,7 @@ itpay install [target] [--json]
   "result": {
     "agent_type": "codex-desktop",
     "default_host": "codex",
-    "default_api": "https://app.itpay.ai"
+    "default_api": "https://itpay.ai"
   },
   "instruction": "在 Codex Desktop 中始终传这个 Agent Type；付款时把返回的二维码和链接实际展示到当前对话。",
   "next": {
@@ -59,7 +59,7 @@ OpenClaw 额外明确没有默认入口：
     "default_host": null,
     "host_required": true,
     "native_hosts": ["telegram"],
-    "default_api": "https://app.itpay.ai"
+    "default_api": "https://itpay.ai"
   },
   "instruction": "保持 openclaw Agent Type；每个展示命令都从当前可信会话上下文显式传 --host，IM 入口同时传 --target。Telegram 使用返回的原生 message action，其他入口展示标准二维码和付款链接。",
   "next": {

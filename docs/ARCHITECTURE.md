@@ -44,6 +44,8 @@ flowchart LR
 
 Services设备状态与Hub OAuth/Key、task ledger分别按当前端点保存。共同的ITPAY_STATE_DIR只提供受控存储位置，不把不同issuer/resource/token合并。真实Agent Type、Backend、Hub URL、launcher和状态目录在每个命令继承；setup参数不保证下个shell已继承。
 
+生产入口更新（候选）：旧 launcher 及未显式选址的旧 Services 状态继续使用 `https://app.itpay.ai` 和原目录。新安装默认使用 `https://itpay.ai`。已声明宿主类型时复用按 origin 和宿主分隔的 canonical profile，独立的自定义状态根目录使用 `services-itpay.ai` 子目录。登录记录继续按 origin 分隔，Hub URL、issuer 与凭据沿用各自配置。
+
 `skills/itpay`是Services入口；`skills/itpay-api`面向API任务。按需reference提供参数，Buyer JSON为正式运行输入，不能当旧报告清除。源码Seller能力不等于当前Buyer安装包开放sell；不在正常帮助引导未打包入口。
 
 构建为Node18+ Buyer ESM，发布制品包括正式Skill/Buyer JSON/按命令参考和许可声明；Hub SDK从dependencies固定tgz打入bundle，没有可编辑vendor副本。机器声明在package/lock、SDK.source.json和release_identity.ts，文档不改这些版本。两份Skill和API参考页均入本地候选；API reader独立校验包内摘要/名称并忽略Services覆盖目录，不写身份或访问网络。未完成的自然体验见[待办](BACKLOG.md)。

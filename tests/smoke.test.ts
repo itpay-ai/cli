@@ -163,7 +163,7 @@ after(async () => {
 // --- client context ------------------------------------------------------
 
 test("Backend override accepts only official production and sandbox origins", () => {
-  assert.equal(DEFAULT_BASE_URL, "https://app.itpay.ai");
+  assert.equal(DEFAULT_BASE_URL, "https://itpay.ai");
   assert.equal(loadConfig({
     ITPAY_BACKEND_URL: "https://sandbox.itpay.ai",
     ITPAY_IDEMPOTENCY_KEY: "config-test",
@@ -174,7 +174,7 @@ test("Backend override accepts only official production and sandbox origins", ()
   }).environment, "development");
   assert.equal(loadConfig({
     ITPAY_CLI_TEST_TRANSPORT_URL: "http://127.0.0.1:4321",
-    ITPAY_IDEMPOTENCY_KEY: "config-test",
+    HOME: mkdtempSync(join(tmpdir(), "itpay-fresh-origin-")),
   }).baseURL, DEFAULT_BASE_URL);
   for (const value of [
     "http://sandbox.itpay.ai", "https://test.itpay.ai", "https://sandbox.itpay.ai/path",
@@ -188,12 +188,12 @@ test("production and sandbox keep separate cart and operation state", async () =
   const home = mkdtempSync(join(tmpdir(), "itpay-backend-state-"));
   const productionEnv = { HOME: home };
   const developmentEnv = { HOME: home, ITPAY_BACKEND_URL: SANDBOX_BASE_URL };
-  assert.equal(cartSessionPath(productionEnv), join(home, ".itpay-v3", "cart.json"));
+  assert.equal(cartSessionPath(productionEnv), join(home, ".itpay-v3", "services-itpay.ai", "cart.json"));
   assert.equal(cartSessionPath(developmentEnv), join(home, ".itpay-v3", "cart.sandbox.json"));
 
   await operationID(loadConfig(productionEnv), "same-operation");
   await operationID(loadConfig(developmentEnv), "same-operation");
-  assert.ok(existsSync(join(home, ".itpay-v3", "operations.json.d")));
+  assert.ok(existsSync(join(home, ".itpay-v3", "services-itpay.ai", "operations.json.d")));
   assert.ok(existsSync(join(home, ".itpay-v3", "operations.sandbox.json.d")));
 });
 
@@ -2400,8 +2400,8 @@ test("readyz probes /v1/readyz", async () => {
   assert.equal(req.path, "/v1/readyz");
   assert.deepEqual(JSON.parse(stdoutCapture.join("")), {
     status: "ready",
-    result: { backend: "available", backend_url: "https://app.itpay.ai", environment: "production" },
-    instruction: "ItPay 正式环境 https://app.itpay.ai 可用。只证明后端存活；首次使用或更新后运行 setup，不自动登录或开始业务。",
+    result: { backend: "available", backend_url: "https://itpay.ai", environment: "production" },
+    instruction: "ItPay 正式环境 https://itpay.ai 可用。只证明后端存活；首次使用或更新后运行 setup，不自动登录或开始业务。",
     next: { command: "itpay install --json", reason: "识别实际宿主类型后执行 setup" },
     recovery: [],
   });
@@ -2753,7 +2753,7 @@ test("device recover requires confirmation and remains Backend-scoped", async ()
     next: { command: string };
   };
   assert.equal(envelope.status, "backend_cache_absent");
-  assert.equal(envelope.result.backend, "https://app.itpay.ai");
+  assert.equal(envelope.result.backend, "https://itpay.ai");
   assert.equal(envelope.result.private_key_preserved, true);
   assert.equal(envelope.result.other_backend_registrations_preserved, true);
   assert.equal(envelope.next.command, "itpay --agent-type workbuddy auth status --json");
@@ -3197,7 +3197,7 @@ test("workbuddy checkout JSON returns one executable action for the rendered Car
   assert.equal(result.stderr, "");
   assert.equal(envelope.status, "human_checkout_required");
   assert.deepEqual(Object.keys(envelope.handoff), ["url", "agent_action"]);
-  assert.equal(envelope.handoff.url, "https://app.itpay.ai/v1/checkouts/chk_pending/card?display_token=cdt_pending&locale=zh-CN");
+  assert.equal(envelope.handoff.url, "https://itpay.ai/v1/checkouts/chk_pending/card?display_token=cdt_pending&locale=zh-CN");
   assert.equal(envelope.handoff.mobile_url, undefined);
   assert.deepEqual(envelope.handoff.agent_action, {
     tool: "present_files",
@@ -3711,7 +3711,7 @@ test("pay parser is strict, compact and Host-aware across every Agent Type", asy
     } else if (agentType === "zcode") {
       assert.match(envelope.instruction, /ZCode 内置浏览器打开/);
       assert.match(envelope.instruction, /停止等待/);
-      assert.match(String(envelope.handoff.url), /^https:\/\/app\.itpay\.ai\/v1\/checkouts\/chk_zcode\/card\?/);
+      assert.match(String(envelope.handoff.url), /^https:\/\/itpay\.ai\/v1\/checkouts\/chk_zcode\/card\?/);
       assert.equal(envelope.handoff.agent_action, undefined);
     } else {
       assert.doesNotMatch(envelope.instruction, /present_files/);

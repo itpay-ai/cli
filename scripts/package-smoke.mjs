@@ -188,7 +188,7 @@ syncBuiltinESMExports();
     encoding: "utf8",
   }));
   assert.equal(installHelp.result.agent_type, "codex-cli");
-  assert.equal(installHelp.result.default_api, "https://app.itpay.ai");
+  assert.equal(installHelp.result.default_api, "https://itpay.ai");
   const developmentEnv = {
     ...env,
     HOME: join(scratch, "production-home"),

@@ -7,7 +7,7 @@ Services tasks use the Services account and original identity. For an existing o
 
 # ItPay
 
-This package is official CLI 0.2.92. Development npm next uses the official dev installation entry and its persistent dev launcher. The package default remains app.itpay.ai; tags never move an existing profile. Install/upgrade in the original permitted prefix and keep the original account, device key and requests. Production latest is approved separately.
+This package is official CLI 0.2.92. Development npm next uses the official dev installation entry and its persistent dev launcher. New Services profiles default to `https://itpay.ai`. Existing launchers and profiles keep their original origin. Install/upgrade in the original permitted prefix and keep the original account, device key and requests. Production latest is approved separately.
 
 展示本人登录、办理或付款入口时，只使用工具返回的官方 HTML 卡、由同一 HTML 截图的官方图片和原官方链接。图片失败或宿主不能展示图片时，给出原链接、用途、当前状态、本人需做的动作及原任务 next；不得自行编码、重画、裁剪二维码，也不得换单或重建授权。
 

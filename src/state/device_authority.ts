@@ -90,7 +90,7 @@ export class DeviceAuthority {
     this.backendKey = normalizeBackendKey(options.baseURL);
     this.requestedAgentType = options.requestedAgentType;
     this.compatibilityHeaders = options.compatibilityHeaders;
-    const root = resolve(stateDir(), "device");
+    const root = resolve(stateDir(process.env, this.baseURL), "device");
     this.statePath = options.statePath ?? resolve(root, "identity.json");
     this.privateKeyPath = options.privateKeyPath ?? resolve(root, "device-private.pem");
     this.fetchImpl = (options.fetchImpl ?? globalThis.fetch).bind(globalThis);
