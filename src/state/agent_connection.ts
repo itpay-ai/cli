@@ -5,7 +5,7 @@ import {createDeviceKey} from './device_key.js';
 import {withFileLock} from './file_lock.js';
 import {canonicalAgentType} from './agent_type.js';
 import {CLI_VERSION} from './release_identity.js';
-import {agentRoot,taskJournalPath} from './config.js';
+import {agentRoot,PRODUCTION_ORIGIN,taskJournalPath} from './config.js';
 import {readAuthState} from './auth_storage.js';
 import {DeviceAuthority} from './device_authority.js';
 
@@ -71,7 +71,14 @@ export async function connectAgent(root:string,state:AgentConnectionState,restar
  if(!/^acn_[A-Za-z0-9_-]+$/.test(view.connection_id)||view.agent_type!==state.agent_type||!['pending','active','expired','denied','revoked'].includes(view.status))throw new Error('invalid Agent connection response');
  if(state.connection_id&&state.connection_id!==view.connection_id)throw new Error('original Agent connection changed');
  if(state.buyer_id&&view.buyer_id!==state.buyer_id)throw new Error('original Agent account changed');
- if(view.url){const url=new URL(view.url);if(url.origin!==new URL(state.backend).origin||url.pathname!==`/agent/connect/${view.connection_id}`||url.username||url.password||url.hash)throw new Error('Agent connection link mismatch');}
+ if (view.url) {
+  const url = new URL(view.url);
+  const productionConsole = state.backend === PRODUCTION_ORIGIN && url.origin === 'https://itpay.ai';
+  if ((!productionConsole && url.origin !== new URL(state.backend).origin) ||
+      url.pathname !== `/agent/connect/${view.connection_id}` || url.username || url.password || url.hash) {
+   throw new Error('Agent connection link mismatch');
+  }
+ }
  state.connection_id=view.connection_id;if(view.buyer_id)state.buyer_id=view.buyer_id;
  withFileLock(join(root,'connection.json.lock'),()=>{
   const current=readPrivate<AgentConnectionState>(join(root,'connection.json'))!;
