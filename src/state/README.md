@@ -10,7 +10,7 @@ handles use separate files.
 
 ## Files
 
-- `config.ts` — `loadConfig()` defaults to `https://app.itpay.ai`, accepts only
+- `config.ts` — `loadConfig()` defaults fresh Services profiles to `https://itpay.ai`, keeps legacy Services profiles on `https://app.itpay.ai`, and accepts only
   the exact official dev override, selects Backend-scoped recovery files, and
   builds a `BackendClient`. Used by every command in `main.ts`.
 - `agent_type.ts` — reads the explicitly declared runtime type and preserves it

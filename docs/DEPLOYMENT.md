@@ -6,7 +6,7 @@
 
 [买家安装与升级](buyers/install.md) · [命令索引](cli-reference/index.md)
 
-Use the official https://dev.itpay.ai/agent guide and /agent/install.sh to determine the CLI version currently deployed in dev. The installer persists the existing dev environment in its launcher; raw npm installs keep app.itpay.ai as default. Ready next publication has standing approval, while production/latest/deprecate require separate approval. Public guide, exact download and installer are activated after the immutable package is verified, not merely after a source merge.
+Use the official https://dev.itpay.ai/agent guide and /agent/install.sh to determine the CLI version currently deployed in dev. The installer persists the existing dev environment in its launcher; fresh raw npm installs default to `https://itpay.ai` for Services. Existing production launchers and profiles keep their original origin. Ready next publication has standing approval, while production/latest/deprecate require separate approval. Public guide, exact download and installer are activated after the immutable package is verified, not merely after a source merge.
 
 最终待合并 revision 取得明确 Codex 审查结论、处理意见后正常合并，再沿 [RELEASE](RELEASE.md) 的受检制品/OIDC流程发布。V4 按 [当前部署流程](https://github.com/itpay-ai/compose-v4/blob/main/docs/DEPLOYMENT.md) 更新guide/installer与正式npm回退入口，不重建Backend/Hub。安装后从原launcher读取实际版本、两Skill与help；不要只根据版本文件宣称已交付。
 

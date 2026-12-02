@@ -5,7 +5,7 @@ import { stateDir } from './config.js';
 
 export type Login = { baseURL: string; sessionToken?: string; expiresAt?: string; sessionID?: string; pollToken?: string; startToken?: string; authURL?: string };
 export function authStatePath(baseURL: string, env: NodeJS.ProcessEnv, purpose: string): string {
-  return resolve(stateDir(env), `${purpose}-${createHash('sha256').update(baseURL).digest('hex').slice(0, 16)}.json`);
+  return resolve(stateDir(env, baseURL), `${purpose}-${createHash('sha256').update(baseURL).digest('hex').slice(0, 16)}.json`);
 }
 export function readAuthState(baseURL: string, env: NodeJS.ProcessEnv, purpose: string): Login | undefined {
   const path = authStatePath(baseURL, env, purpose);

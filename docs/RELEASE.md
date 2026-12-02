@@ -12,7 +12,7 @@
 
 受保护main构建一次，发布该不可变包到next。latest获批后指向同一版本，不重建同号包；不再有dev/prod独立源码或candidate制品流程。历史tag暂不改，已发版本不覆盖。
 
-CLI内置默认始终app.itpay.ai，tag不选环境。dev官方入口通过已有profile/launcher显式选dev，原profile、身份和任务保持原环境。未升级的生产环境给明确dev入口说明，不做V3适配；不能据此迁移已受理请求。
+新 Services 配置默认 `https://itpay.ai`，现有配置和 launcher 保留原地址，npm tag 不选择环境。dev官方入口通过已有profile/launcher显式选dev，原profile、身份和任务保持原环境。未升级的生产环境给明确dev入口说明，不做V3适配；不能据此迁移已受理请求。
 
 | 意图 | 现有workflow入口 |
 | --- | --- |
