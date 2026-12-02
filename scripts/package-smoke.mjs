@@ -122,6 +122,7 @@ syncBuiltinESMExports();
     ["next", "commands/next.md"],
     ["catalog", "commands/catalog/index.md"], ["catalog list", "commands/catalog/list.md"],
     ["install", "commands/install.md"],
+    ["update-check", "commands/install.md"],
     ["docs", "commands/docs/index.md"], ["docs list", "commands/docs/list.md"],
     ["docs show", "commands/docs/show.md"], ["docs search", "commands/docs/search.md"],
     ["cart", "commands/cart/index.md"], ["cart add", "commands/cart/add.md"],

@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { withAsyncFileLock, withFileLock } from "./file_lock.js";
-import { hubOAuthConfig } from "./hub_oauth.js";
+import { PRODUCTION_HUB, hubOAuthConfig } from "./hub_oauth.js";
 import { homedir } from "node:os";
 
 interface HubCredentialsFile {
@@ -32,7 +32,7 @@ interface HubCredentialsFile {
 
 export function hubCredentialsPath(env: NodeJS.ProcessEnv = process.env): string {
   const dir = env.ITPAY_STATE_DIR ? resolve(env.ITPAY_STATE_DIR) : resolve(env.HOME || homedir(), ".itpay-v3");
-  const suffix = createHash("sha256").update(env.ITPAY_HUB_URL ?? "http://localhost:18090").digest("hex").slice(0, 12);
+  const suffix = createHash("sha256").update(env.ITPAY_HUB_URL ?? PRODUCTION_HUB).digest("hex").slice(0, 12);
   return resolve(dir, `hub-credentials.${suffix}.json`);
 }
 

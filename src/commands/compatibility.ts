@@ -11,9 +11,19 @@ export function compareVersions(left: string, right: string): number {
   return 0;
 }
 export function compatibilityRecommendation(platform: PlatformCompatibility): string {
-  return typeof platform.recommended_cli === "string" && stableVersion.test(platform.recommended_cli) && compareVersions(platform.recommended_cli, CLI_VERSION)>0
+  return typeof platform.recommended_cli === "string" && stableVersion.test(platform.recommended_cli) && platform.recommended_cli !== CLI_VERSION
     ? ` 建议按原安装位置更新官方 @itpay/cli@${platform.recommended_cli}，保留原 profile 和请求；当前受支持功能可以继续。` : "";
 }
+export async function latestCLIStatus(installed: string, request: typeof fetch = fetch) {
+  const response = await request("https://registry.npmjs.org/-/package/@itpay%2fcli/dist-tags", {
+    redirect: "error", signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error("Could not read the npm latest channel");
+  const {latest} = await response.json() as {latest?: string};
+  if (typeof latest !== "string" || !stableVersion.test(latest)) throw new Error("Invalid npm latest version");
+  return {installed, latest, update_available: installed !== latest};
+}
+
 export async function requirePlatformCompatibility(backend: Pick<BackendClient, "compatibility">, capability?: string): Promise<PlatformCompatibility> {
   const platform=await backend.compatibility();
   if (!platform || typeof platform !== "object" || !("minimum_cli" in platform)) {

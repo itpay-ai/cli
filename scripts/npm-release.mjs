@@ -8,7 +8,7 @@ import { releaseSource, checkPackage } from './npm-release-source.mjs';
 
 export function releaseTarget({ event, action = 'publish', tag, version }) {
   if (event !== 'workflow_dispatch' || !['publish', 'promote', 'verify', 'readback'].includes(action)) throw new Error('Manual release action required');
-  if (!['next', 'latest'].includes(tag) || (['publish', 'readback'].includes(action) && tag !== 'next')) throw new Error('Choose an approved release channel');
+  if (!(tag === 'candidate-prod' && action === 'promote') && !['next', 'latest'].includes(tag) || (['publish', 'readback'].includes(action) && tag !== 'next')) throw new Error('Choose an approved release channel');
   if (!/^0\.2\.\d+$/.test(version)) throw new Error('An exact 0.2.x package version is required');
   return { action, channel: tag, version };
 }

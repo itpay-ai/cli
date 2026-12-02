@@ -24,7 +24,7 @@ import { runSetup, validateSetup } from "./commands/setup.js";
 import { runReadyz } from "./commands/readyz.js";
 import { runBuy } from "./commands/buy.js";
 import { runCatalogList } from "./commands/catalog.js";
-import { requirePlatformCompatibility, compatibilityRecommendation } from "./commands/compatibility.js";
+import { requirePlatformCompatibility, compatibilityRecommendation, latestCLIStatus } from "./commands/compatibility.js";
 import { runCheckoutPresentation } from "./commands/checkout.js";
 import { runPay } from "./commands/pay.js";
 import { runOrder } from "./commands/order.js";
@@ -96,6 +96,16 @@ and request/run/order; never switch entries to resubmit.
 The Agent runs commands. Ask the human only to choose, authorize, pay, provide
 required contact details, or confirm a refund. Never expose commands or internal IDs.
 `);
+
+program.command("update-check")
+  .description("Compare the installed CLI with the npm latest channel")
+  .option("--json", "print machine-readable output")
+  .action(async (options) => {
+    const status = await latestCLIStatus(CLI_VERSION);
+    console.log(options.json ? JSON.stringify(status) : status.update_available
+      ? `Installed ${status.installed}; latest ${status.latest}. Run npm install -g @itpay/cli@latest`
+      : `Already on latest (${status.latest}).`);
+  });
 
 function withHost(value: string | undefined, agentType?: string, target?: string): ClientHost {
   if (!value && agentType?.trim().toLowerCase() === "openclaw") {

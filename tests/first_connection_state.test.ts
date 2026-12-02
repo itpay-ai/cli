@@ -291,3 +291,16 @@ for(const scenario of ["services-default","services-unchecked","api-first","lega
 function createHashForFixture(origin:string):string{
  return createHash("sha256").update(origin).digest("hex").slice(0,12);
 }
+
+test('the production backend may return the canonical production confirmation page', async (t) => {
+ const {connectAgent} = await import('../src/state/agent_connection.js');
+ const root = mkdtempSync(join(tmpdir(), 'itpay-prod-confirm-'));
+ t.after(() => rmSync(root, {recursive:true, force:true}));
+ const state = prepareAgentConnection(root, 'https://app.itpay.ai', 'muse', {prepared:true})!;
+ const path = '/agent/connect/acn_prod';
+ let url = 'https://dev.itpay.ai' + path;
+ t.mock.method(globalThis, 'fetch', async () => Response.json({connection_id:'acn_prod', status:'pending', agent_type:'muse', url}));
+ await assert.rejects(connectAgent(root,state), /link mismatch/);
+ url = 'https://itpay.ai' + path;
+ assert.equal((await connectAgent(root,state)).url,url);
+});

@@ -77,10 +77,12 @@ flowchart LR
 
 新普通Agent无默认周期限额，旧显式和APIKey预算保持；CLI/MCP独立授权。profile与可信连接分开；同页双owner同意、稳定consumer代次和原请求接续见[开发合同](DEVELOPMENT.md#agent-connection-target)。CLI loopback删除，MCP HTTPS callback/PKCE及Services链保持。
 
-## N6.3 第二批：一次同意、按需凭据（开发服已实现）
+## 统一连接：一次同意、按需凭据
 
 ```mermaid
 flowchart TD
+ PROD[生产默认 itpay.ai / issuer auth.itpay.ai] --> T
+ DEV[显式选择 dev.itpay.ai / issuer auth-v4-dev.itpay.ai] --> T
  T[CLI保存原任务与宿主独立profile] --> K[本地原Ed25519公钥 / 不调用Services]
  K --> D[全新 API 安装只读发现与展示真实报价]
  D --> C[V4 Agent连接：账号+本Agent公钥+原消费规则]
@@ -100,7 +102,7 @@ flowchart TD
  API -.不调用Services / 不等Services健康.-> HT
 ```
 
-开发服新安装使用 V4 持久同意记录，旧独立连接保留原路径。这，不是新身份或令牌系统：账号仍由V4登录，Hub令牌仍由Hydra签发、预算仍归Hub，Services仍用原设备签名和会话。未请求的业务不登记设备、不换取其凭据；旧profile/已受理或unknown任务不迁移。普通新连接的默认单次和旧显式预算沿原规则，不隐式付款。共享同意不共享token/resource/grant，也不把Services失败放进API就绪条件。
+新安装使用对应环境的 V4 持久同意记录，旧独立连接保留原路径。生产 Services 后端是 app.itpay.ai。验收从空目录运行 setup 和 api connect，经正式账号页完成同意，再以同一 profile 查账户、目录并调用免费商品。生产与开发分别实测，不能互相代签。这，不是新身份或令牌系统：账号仍由V4登录，Hub令牌仍由Hydra签发、预算仍归Hub，Services仍用原设备签名和会话。未请求的业务不登记设备、不换取其凭据；旧profile/已受理或unknown任务不迁移。普通新连接的默认单次和旧显式预算沿原规则，不隐式付款。共享同意不共享token/resource/grant，也不把Services失败放进API就绪条件。
 
 ### API Key 与 OAuth 的显式选择
 

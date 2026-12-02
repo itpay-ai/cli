@@ -16,7 +16,7 @@ on:
       tag:
         description: next for publish; final channel for promote/verify/readback
         type: choice
-        options: [next, latest]
+        options: [next, latest, candidate-prod]
         default: next
       version:
         description: Exact existing version for promote/verify/readback

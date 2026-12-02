@@ -1,5 +1,15 @@
 # ItPay CLI
 
+生产安装和原位升级使用同一条命令：
+
+```sh
+npm install -g @itpay/cli@latest
+itpay --version
+```
+
+在原 npm prefix 执行，保留已有 profile 和设备。用 `npm view @itpay/cli@latest version` 核对当前生产版本。
+
+
 本仓维护同一安装的 Services 与 API 命令和两份随包 Skill；服务端身份、账务与授权仍由各自 owner 管理。
 
 Read the actual package version with itpay --version; this README does not select a release. Use the official [dev installation and upgrade entry](https://dev.itpay.ai/agent), which persists existing dev settings in a launcher. The package default remains app.itpay.ai; next/latest never move profiles or original requests. Actual public availability is established by publication and installation readback.

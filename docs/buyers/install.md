@@ -1,5 +1,15 @@
 # 安装、原位升级与恢复
 
+生产安装和原位升级使用同一条命令：
+
+```sh
+npm install -g @itpay/cli@latest
+itpay --version
+```
+
+在原 npm prefix 执行，保留已有 profile 和设备。用 `npm view @itpay/cli@latest version` 核对当前生产版本。
+
+
 读者 · 买家和宿主操作者。
 使用时机 · 首次使用或遇到版本退役。
 最近核对 · 链接已核，宿主流程待验。
