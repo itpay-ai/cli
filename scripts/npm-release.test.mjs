@@ -6,7 +6,9 @@ test('manual next publish and same-version promotion reject retired routes and v
   assert.equal(releaseTarget({event:'workflow_dispatch',tag:'next',version:'0.2.70'}).channel,'next');
   assert.equal(releaseTarget({event:'workflow_dispatch',action:'promote',tag:'latest',version:'0.2.70'}).action,'promote');
   assert.equal(releaseTarget({event:'workflow_dispatch',action:'readback',tag:'next',version:'0.2.85'}).action,'readback');
+  assert.equal(releaseTarget({event:'workflow_dispatch',action:'promote',tag:'candidate-prod',version:'0.2.93'}).channel,'candidate-prod');
   for(const input of [
+    {event:'workflow_dispatch',action:'publish',tag:'candidate-prod',version:'0.2.93'},
     {event:'workflow_dispatch',action:'readback',tag:'latest',version:'0.2.85'},
     {event:'push',tag:'next',version:'0.2.70'},
     {event:'workflow_dispatch',action:'stage',tag:'candidate-dev',version:'0.2.70'},

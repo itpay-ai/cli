@@ -1,3 +1,4 @@
+import { PRODUCTION_HUB } from "./hub_oauth.js";
 // Durable Hub task store (A03/F-R01): every logical run request gets a
 // stable request_id persisted BEFORE any POST leaves the process.
 //
@@ -71,7 +72,7 @@ function stateDir(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 function normalizedOrigin(env: NodeJS.ProcessEnv): string {
-  const raw = env.ITPAY_HUB_URL ?? "http://localhost:18090";
+  const raw = env.ITPAY_HUB_URL ?? PRODUCTION_HUB;
   try {
     const u = new URL(raw);
     u.search = ""; u.hash = ""; u.pathname = u.pathname.replace(/\/+$/, "");

@@ -69,3 +69,10 @@ test("compatibility minimum, exact blocks and optional capabilities are independ
  await requirePlatformCompatibility({compatibility:async()=>({...base,recommended_cli:'invalid'})});
  await assert.rejects(requirePlatformCompatibility({compatibility:async()=>null as unknown as typeof base}),e=>e instanceof CommandContractError&&e.code==='environment_upgrade_pending');
 });
+
+test("latest follows npm even when its version number decreases", async () => {
+ const {latestCLIStatus}=await import('../src/commands/compatibility.js');
+ const read=async()=>Response.json({latest:"0.2.93"});
+ assert.equal((await latestCLIStatus("2.1.41",read)).update_available,true);
+ assert.equal((await latestCLIStatus("0.2.93",read)).update_available,false);
+});

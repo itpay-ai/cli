@@ -1,3 +1,4 @@
+import { PRODUCTION_HUB } from "../state/hub_oauth.js";
 // Thin API configuration adapter over the fixed-version @itpay/hub-client package.
 // Package provenance is locked in dependencies/*.source.json.
 import {
@@ -62,7 +63,7 @@ export function loadHubConfig(env: NodeJS.ProcessEnv = process.env): HubConfig {
   const explicit = Boolean(env.ITPAY_HUB_TOKEN || env.ITPAY_HUB_KEY);
   return {
     sessionEnv: kind==="oauth" && !explicit && profile?.access_token ? env : undefined,
-    baseURL: (env.ITPAY_HUB_URL ?? "http://localhost:18090").replace(/\/+$/, ""),
+    baseURL: (env.ITPAY_HUB_URL ?? PRODUCTION_HUB).replace(/\/+$/, ""),
     // One explicit credential selection is shared with local task ownership.
     bearerToken: kind==="oauth" ? env.ITPAY_HUB_TOKEN || storedHubToken(env) : undefined,
     apiKey: kind==="api_key" ? env.ITPAY_HUB_KEY || storedHubKey(env) : undefined,
