@@ -36,7 +36,7 @@ test("six command shelf freezes shown facts and status never redispatches",async
   if(path==="/v1/catalog/categories"){res.end(JSON.stringify({items:[{id:"data",slug:"Data",name:"数据",count:1},{id:"empty",slug:"Other",name:"其他",count:0}]}));return;}
   if(path==="/v1/catalog/operations" && (req.url??"").includes("query=missing")){res.end(JSON.stringify({items:[]}));return;}
   if(path==="/v1/catalog/operations" && (req.url??"").includes("query=exa")){
-   res.end(JSON.stringify({items:[{operation_id:"op-exa",shelf:"public",buyer_product:buyerProduct}]}));return;
+   res.end(JSON.stringify({items:[{operation_id:"op-exa",shelf:"public",buyer_product:buyerProduct}],next_cursor:"fixture-cursor"}));return;
   }
   if(path==="/v1/catalog/operations/op-exa"){
    res.end(JSON.stringify({...descriptor,operation_id:"op-exa",shelf:"public",buyer_product:buyerDetail,example_input:buyerDetail.example_input}));return;
@@ -92,8 +92,10 @@ test("six command shelf freezes shown facts and status never redispatches",async
   assert.equal((await cli([...prefix,"list","--query","public"],anonymousEnv)).value.next,null);
   const contractList=await cli([...prefix,"list","--query","exa"],anonymousEnv);
   assert.deepEqual(contractList.value.result.items,[buyerProduct]);
+  assert.equal(contractList.value.result.page.next_cursor,"fixture-cursor");
   const plainList=await cli([...prefix,"list","--query","exa"],anonymousEnv,false);
   assert.match(plainList.value,/name {2}Exa Web Contents/);
+  assert.match(plainList.value,/^next_cursor {2}fixture-cursor$/m);
   assert.match(plainList.value,/0\.009 credit\/页/);
   const contractShow=await cli([...prefix,"show","op-exa"],anonymousEnv);
   for(const [key,value] of Object.entries(buyerDetail))assert.deepEqual(contractShow.value.result[key],value);

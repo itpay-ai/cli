@@ -142,7 +142,7 @@ export async function shelfList(options:{category?:string;query?:string;limit?:s
  writeCommandEnvelope({status:"listed",result:{items,page:{next_cursor:data.next_cursor||null}},
   instruction:connectToSearch?"当前匿名查询无匹配。用同一安装完成 API 连接后，保留筛选并重新搜索原关键词。":"",
   next:connectToSearch?{command:`itpay api connect${options.json?" --json":""}`,reason:"连接后重新搜索原关键词"}:null,recovery:[]},
-  {jsonOutput:Boolean(options.json),...(items.length?{plainResult:items.flatMap(buyerLines)}:{})});
+  {jsonOutput:Boolean(options.json),...(items.length?{plainResult:[...items.flatMap(buyerLines),...(data.next_cursor?[`next_cursor  ${data.next_cursor}`]:[])]}:{})});
 }
 export async function shelfShow(id:string,json:boolean):Promise<void>{
  const d=await client().shelfGet<ShelfDescriptor & ShelfLayer & {buyer_product?:BuyerDetail}>("/v1/catalog/operations/"+encodeURIComponent(id));
