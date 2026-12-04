@@ -1,0 +1,31 @@
+name: Retire CLI 2.1 versions
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  retire:
+    if: github.ref == 'refs/heads/main'
+    environment: npm-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Mark the retired line and verify all versions
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -eu
+          expected='This version line is retired. Please run: npm install -g @itpay/cli@latest'
+          test "$(npm view @itpay/cli@latest version)" = '0.2.93'
+          test "$(npm view @itpay/cli@candidate-prod version)" = '0.2.93'
+          npm deprecate '@itpay/cli@2.1.x' "$expected"
+          curl -fsS 'https://registry.npmjs.org/@itpay%2fcli' | node -e '
+            const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const retired = Object.values(p.versions).filter(v => /^2\.1\./.test(v.version));
+            if (!retired.length || retired.some(v => v.deprecated !== process.argv[1])) process.exit(1);
+            console.log("Confirmed retired versions:", retired.length);
+          ' "$expected"
