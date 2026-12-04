@@ -24,6 +24,10 @@ test("six command shelf freezes shown facts and status never redispatches",async
   summary:"Read a synthetic fixture",effect_class:"read_only",status:"published",execution_ready:true,
   shelf:"test",current_publication_id:"pub-shown",shown_event_id:"123",price_card:{price_version_id:"pv-shown",mode:"per_call",amount_atoms:"10000",unit:"page"},
   input_schema:{type:"object",properties:{q:{type:"string"}},required:["q"]},example_input:{q:"example"},result_retention_days:7};
+ const buyerProduct={id:"op-exa",name:"Exa Web Contents",purpose:"Read one public web page",
+  price:"0.009 credit/页，每次最多 1 页；空结果或失败免费；部分交付按实际页数计"};
+ const buyerDetail={...buyerProduct,params:{fields:[{name:"url",type:"string",required:true,format:"uri"}]},
+  example_input:{url:"https://example.test"},output:{fields:[{name:"text",type:"string",meaning:"Page text"}]}};
  const run={run_id:"run-original",operation_id:"op-fixture",publication_id:"pub-shown",execution_state:"succeeded",
   settlement_state:"captured",delivery_state:"inline",captured_atoms:"10000",held_atoms:"0",result:{value:"original"}};
  const server=createServer(async(req,res)=>{
@@ -31,6 +35,12 @@ test("six command shelf freezes shown facts and status never redispatches",async
   const path=(req.url??"").split("?")[0]!;
   if(path==="/v1/catalog/categories"){res.end(JSON.stringify({items:[{id:"data",slug:"Data",name:"数据",count:1},{id:"empty",slug:"Other",name:"其他",count:0}]}));return;}
   if(path==="/v1/catalog/operations" && (req.url??"").includes("query=missing")){res.end(JSON.stringify({items:[]}));return;}
+  if(path==="/v1/catalog/operations" && (req.url??"").includes("query=exa")){
+   res.end(JSON.stringify({items:[{operation_id:"op-exa",shelf:"public",buyer_product:buyerProduct}],next_cursor:"fixture-cursor"}));return;
+  }
+  if(path==="/v1/catalog/operations/op-exa"){
+   res.end(JSON.stringify({...descriptor,operation_id:"op-exa",shelf:"public",buyer_product:buyerDetail,example_input:buyerDetail.example_input}));return;
+  }
   if(path==="/v1/catalog/operations"){res.end(JSON.stringify({items:[{operation_id:"op-fixture",display_name:"Fixture",summary:"Read a synthetic fixture",shelf:"test",unit_price:{mode:"per_call",amount_atoms:"10000",unit:"page"}},{operation_id:"op-public",display_name:"Public",summary:"Published product",shelf:"public"},{operation_id:"op-legacy",display_name:"Legacy",summary:"Older response"}],next_cursor:""}));return;}
   if(path==="/v1/catalog/operations/op-legacy"){res.end(JSON.stringify({...descriptor,operation_id:"op-legacy",shelf:undefined,current_publication_id:"pub-legacy",price_card:{mode:"free"}}));return;}
   if(path==="/v1/catalog/operations/op-fixture"){shows++;res.end(JSON.stringify(descriptor));return;}
@@ -61,11 +71,11 @@ test("six command shelf freezes shown facts and status never redispatches",async
  const address=server.address();assert.ok(address&&typeof address!=="string");
  const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith("ITPAY_"))),HOME:home,
   ITPAY_HUB_URL:"http://127.0.0.1:"+address.port,ITPAY_HUB_KEY:"itk_synthetic_shelf"};
- async function cli(args:string[], commandEnv=env){
+ async function cli(args:string[], commandEnv=env, json=true){
   return await new Promise<{code:number|null;value:any;err:string}>((resolve,reject)=>{
-   const child=spawn(process.execPath,["--import","tsx","src/main.ts",...args,"--json"],{cwd:root,env:commandEnv});
+   const child=spawn(process.execPath,["--import","tsx","src/main.ts",...args,...(json?["--json"]:[])],{cwd:root,env:commandEnv});
    let raw="",err="";child.stdout.on("data",p=>raw+=p);child.stderr.on("data",p=>err+=p);
-   child.on("error",reject);child.on("close",code=>{try{resolve({code,value:JSON.parse(raw),err})}catch(e){reject(e)}});
+   child.on("error",reject);child.on("close",code=>{try{resolve({code,value:json?JSON.parse(raw):raw,err})}catch(e){reject(e)}});
   });
  }
  try {
@@ -80,6 +90,18 @@ test("six command shelf freezes shown facts and status never redispatches",async
   assert.match(anonymousEmpty.value.next.command,/^itpay api --profile .+ connect/);
   assert.deepEqual(anonymousEmpty.value.result.items,[]);
   assert.equal((await cli([...prefix,"list","--query","public"],anonymousEnv)).value.next,null);
+  const contractList=await cli([...prefix,"list","--query","exa"],anonymousEnv);
+  assert.deepEqual(contractList.value.result.items,[buyerProduct]);
+  assert.equal(contractList.value.result.page.next_cursor,"fixture-cursor");
+  const plainList=await cli([...prefix,"list","--query","exa"],anonymousEnv,false);
+  assert.match(plainList.value,/name {2}Exa Web Contents/);
+  assert.match(plainList.value,/^next_cursor {2}fixture-cursor$/m);
+  assert.match(plainList.value,/0\.009 credit\/页/);
+  const contractShow=await cli([...prefix,"show","op-exa"],anonymousEnv);
+  for(const [key,value] of Object.entries(buyerDetail))assert.deepEqual(contractShow.value.result[key],value);
+  const plainShow=await cli([...prefix,"show","op-exa"],anonymousEnv,false);
+  assert.match(plainShow.value,/example_input {2}\{"url":"https:\/\/example\.test"\}/);
+  assert.doesNotMatch(plainShow.value,/price_version_id|ttl_days|current_publication_id/);
   importHubKey("itk_synthetic_shelf",env.ITPAY_HUB_URL,{...env,ITPAY_STATE_DIR:join(profile.state_root,"hub-profiles",profile.profile_id)});
   assert.equal((await cli([...prefix,"list","--query","missing"])).value.next,null);
   const categories=await cli([...prefix,"categories"]);assert.equal(categories.value.result.items[1].count,0);

@@ -12,6 +12,12 @@ import {HubTaskRequestError,readRunInput,TOPUP_INSTRUCTION,CREDIT_GUIDANCE,curre
 import {writeCommandEnvelope,type CommandAction} from "./hub_guidance.js";
 
 type ShelfLayer = {shelf?: "public" | "test"};
+type BuyerProduct = {id:string;name:string;purpose:string;price:string};
+type BuyerDetail = BuyerProduct & {params:unknown;example_input:unknown;output:unknown};
+
+function buyerLines(product: BuyerProduct | BuyerDetail): string[] {
+ return Object.entries(product).map(([key,value]) => `${key}  ${typeof value === "string" ? value : JSON.stringify(value)}`);
+}
 type Facts=RunReceipt&{held_atoms?:string;captured_atoms?:string;result_expires_at?:string};
 type Snapshot=RequestStatus&{price_change?:PublicPriceChange;required_action?:{web_action?:{target?:string};target?:string}};
 const client=()=>new HubClient(loadHubConfig());
@@ -127,20 +133,33 @@ export async function shelfCategories(json:boolean):Promise<void>{
 export async function shelfList(options:{category?:string;query?:string;limit?:string;cursor?:string;json?:boolean}):Promise<void>{
  const q=new URLSearchParams();
  for(const key of ["category","query","limit","cursor"] as const)if(options[key]!==undefined)q.set(key,options[key]!);
- const data=await client().shelfGet<{items:Array<ShelfLayer&{operation_id:string;display_name:string;summary:string;unit_price?:{mode?:string;amount_atoms?:string;unit?:string}|null}>;next_cursor?:string}>("/v1/catalog/operations?"+q);
+ const data=await client().shelfGet<{items:Array<ShelfLayer&{operation_id:string;display_name:string;summary:string;buyer_product?:BuyerProduct;unit_price?:{mode?:string;amount_atoms?:string;unit?:string}|null}>;next_cursor?:string}>("/v1/catalog/operations?"+q);
  const connectToSearch=data.items.length===0 && Boolean(options.query?.trim()) && hubCredentialKind()==="none";
- writeCommandEnvelope({status:"listed",result:{items:data.items.map(item=>({id:item.operation_id,name:item.display_name,
-  purpose:item.summary,shelf:item.shelf,price:priceLabel({mode:item.unit_price?.mode??(item.unit_price?"per_call":"free"),amount_atoms:item.unit_price?.amount_atoms??"0",unit:item.unit_price?.unit??"call"})})),
-  page:{next_cursor:data.next_cursor||null}},instruction:connectToSearch?"当前匿名查询无匹配。用同一安装完成 API 连接后，保留筛选并重新搜索原关键词。":"选定商品后 show 查看用途、价格、示例和保留时间。",next:connectToSearch?{command:`itpay api connect${options.json?" --json":""}`,reason:"连接后重新搜索原关键词"}:null,recovery:[]},{jsonOutput:Boolean(options.json)});
+ const items=data.items.map(item=>item.buyer_product && item.shelf === "public" ? item.buyer_product : ({
+  id:item.operation_id,name:item.display_name,purpose:item.summary,shelf:item.shelf,
+  price:priceLabel({mode:item.unit_price?.mode??(item.unit_price?"per_call":"free"),amount_atoms:item.unit_price?.amount_atoms??"0",unit:item.unit_price?.unit??"call"}),
+ }));
+ writeCommandEnvelope({status:"listed",result:{items,page:{next_cursor:data.next_cursor||null}},
+  instruction:connectToSearch?"当前匿名查询无匹配。用同一安装完成 API 连接后，保留筛选并重新搜索原关键词。":"",
+  next:connectToSearch?{command:`itpay api connect${options.json?" --json":""}`,reason:"连接后重新搜索原关键词"}:null,recovery:[]},
+  {jsonOutput:Boolean(options.json),...(items.length?{plainResult:[...items.flatMap(buyerLines),...(data.next_cursor?[`next_cursor  ${data.next_cursor}`]:[])]}:{})});
 }
 export async function shelfShow(id:string,json:boolean):Promise<void>{
- const d=await client().shelfGet<ShelfDescriptor & ShelfLayer>("/v1/catalog/operations/"+encodeURIComponent(id));
+ const d=await client().shelfGet<ShelfDescriptor & ShelfLayer & {buyer_product?:BuyerDetail}>("/v1/catalog/operations/"+encodeURIComponent(id));
  if(d.operation_id!==id || !d.example_input || !d.current_publication_id)throw new Error("invalid_state: incomplete product descriptor");
  saveShown(d);
  const broker=selectedHubInstallationPath()&&hubCredentialKind()==="none"?readConnectionBroker(hubCredentialsPath()+".agent-connection.json"):undefined;
  const connect=broker&&!broker.state.connection_id&&/^[A-Za-z0-9_-]{1,200}$/.test(d.operation_id)?{
   command:`itpay api connect --operation ${d.operation_id}${json?" --json":""}`,reason:"用同一安装的已展示报价打开官方确认页",
  }:null;
+ if(d.buyer_product && d.shelf === "public") {
+  const product=d.buyer_product;
+  writeCommandEnvelope({status:"shown",result:{...product,...(json?{
+   current_publication_id:d.current_publication_id,price_version_id:d.price_card.price_version_id,
+   ttl_days:d.result_retention_days,input_schema:d.input_schema,
+  }:{})},instruction:"",next:connect,recovery:[]},{jsonOutput:json,plainResult:buyerLines(product)});
+  return;
+ }
  writeCommandEnvelope({status:"shown",result:{id:d.operation_id,purpose:d.summary,price:priceLabel(d.price_card),
   ttl_days:d.result_retention_days,example_input:d.example_input,...(json?{input_schema:d.input_schema}:{}),shelf:d.shelf,
   current_publication_id:d.current_publication_id,price_version_id:d.price_card.price_version_id || undefined},
